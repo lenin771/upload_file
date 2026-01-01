@@ -1,0 +1,7 @@
+ваш_проект/
+├── app.py
+└── uploads/          # UPLOAD_FOLDER
+    ├── documents/        # subfolder 1
+    │   
+    └── images/         # subfolder 2
+        

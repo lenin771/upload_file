@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Список форм</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/style.css">
+</head>
+<body>
+    <div class="back-link">
+        <a href="{{ url_for('index') }}">← Назад к форме</a>
+    </div>
+
+    <h1>📋 Все сохраненные формы</h1>
+
+    {% if forms %}
+        {% for form in forms %}
+        <div class="form-card">
+            <div class="form-header">
+                <div class="form-title">Форма от {{ form.name }}</div>
+                <div class="form-timestamp">{{ form.timestamp }}</div>
+            </div>
+
+            <div class="form-field">
+                <span class="field-label">Email:</span> {{ form.email }}
+            </div>
+
+            {% if form.phone %}
+            <div class="form-field">
+                <span class="field-label">Телефон:</span> {{ form.phone }}
+            </div>
+            {% endif %}
+
+            {% if form.message %}
+            <div class="form-field">
+                <span class="field-label">Сообщение:</span> {{ form.message }}
+            </div>
+            {% endif %}
+
+            {% if form.files %}
+            <div class="files-section">
+                <div class="field-label">Файлы ({{ form.files|length }}):</div>
+                {% for file in form.files %}
+                <div class="file-item">
+                    {{ file.original_name }} ({{ (file.size/1024)|round(2) }} KB)
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="empty">
+        <p>Формы еще не сохранены</p>
+    </div>
+    {% endif %}
+</body>
+</html>

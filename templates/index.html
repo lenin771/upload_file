@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форма с загрузкой файлов</title>
+    <link rel="stylesheet" type="text/css" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Форма с загрузкой файлов</h1>
+
+        <!-- Flash сообщения -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Результат успешной отправки -->
+        {% if success %}
+        <div style="background: #e8f5e9; padding: 20px; border-radius: 5px; margin-bottom: 20px;">
+            <h3>✅ Форма успешно сохранена!</h3>
+            <p><strong>Имя:</strong> {{ form_data.name }}</p>
+            <p><strong>Email:</strong> {{ form_data.email }}</p>
+            <p><strong>Телефон:</strong> {{ form_data.phone }}</p>
+            <p><strong>Сообщение:</strong> {{ form_data.message }}</p>
+
+            {% if form_data.files %}
+                <h4>Загруженные файлы:</h4>
+                <ul>
+                    {% for file in form_data.files %}
+                        <li>
+                            {{ file.original_name }}
+                            ({{ (file.size/1024)|round(2) }} KB)
+                            <a href="{{ url_for('download_file', subfolder=file.type, filename=file.saved_name) }}">Скачать</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <p><em>Время сохранения: {{ form_data.timestamp }}</em></p>
+        </div>
+
+        <a href="{{ url_for('index') }}" class="btn">Заполнить новую форму</a>
+
+        {% else %}
+
+        <!-- Форма -->
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="name">Имя *</label>
+                <input type="text" id="name" name="name" required placeholder="Введите ваше имя">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required placeholder="example@mail.com">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Телефон</label>
+                <input type="tel" id="phone" name="phone" placeholder="+7 (999) 123-45-67">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Сообщение</label>
+                <textarea id="message" name="message" placeholder="Введите ваше сообщение..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="files">Загрузка файлов (можно выбрать несколько)</label>
+                <input type="file" id="files" name="files" multiple accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.doc,.docx,.xls,.xlsx,.zip,.rar">
+                <small>Максимальный размер: 16MB. Разрешенные форматы: txt, pdf, png, jpg, gif, doc, xls, zip, rar</small>
+                <div id="file-list" class="file-list"></div>
+            </div>
+
+            <button type="submit" class="btn">Сохранить форму</button>
+        </form>
+
+        {% endif %}
+
+        <div class="form-links">
+            <a href="{{ url_for('list_forms') }}">Просмотр сохраненных форм</a> |
+            <a href="{{ url_for('list_files') }}">Просмотр всех файлов</a>
+        </div>
+    </div>
+
+    <script>
+        // Показ выбранных файлов
+        document.getElementById('files').addEventListener('change', function(e) {
+            const fileList = document.getElementById('file-list');
+            fileList.innerHTML = '';
+
+            for (let i = 0; i < this.files.length; i++) {
+                const file = this.files[i];
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.textContent = `${i+1}. ${file.name} (${(file.size/1024).toFixed(2)} KB)`;
+                fileList.appendChild(div);
+            }
+        });
+    </script>
+</body>
+</html>
